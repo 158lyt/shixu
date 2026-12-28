@@ -1,0 +1,89 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: shixu-gateway
+  cloud:
+    loadbalancer:
+      cache:
+        # 开发调试方便：服务实例列表缓存 5 秒刷新（默认 35 秒）
+        ttl: 5s
+    gateway:
+      server:
+        webflux:
+          routes:
+            # 用户与文件：/api/user/**、/api/upload、/api/files/** -> shixu-user-service
+            - id: user-service
+              uri: lb://shixu-user-service
+              predicates:
+                - Path=/api/user,/api/user/**,/api/upload,/api/files/**
+              filters:
+                - StripPrefix=1
+            # 闲置物品、收藏：/api/goods/** -> shixu-goods-service
+            - id: goods-service
+              uri: lb://shixu-goods-service
+              predicates:
+                - Path=/api/goods,/api/goods/**
+              filters:
+                - StripPrefix=1
+            # 求购：/api/want-buy/** -> shixu-goods-service
+            - id: want-buy-route
+              uri: lb://shixu-goods-service
+              predicates:
+                - Path=/api/want-buy,/api/want-buy/**
+              filters:
+                - StripPrefix=1
+            # 预约、评价、聊天、站内消息、公告、举报：-> shixu-social-service
+            - id: social-service
+              uri: lb://shixu-social-service
+              predicates:
+                - Path=/api/appoint,/api/appoint/**,/api/evaluate/**,/api/chat/**,/api/notice/**,/api/report,/api/report/**
+              filters:
+                - StripPrefix=1
+            # 服务商与服务项目：-> shixu-merchant-service
+            - id: merchant-service
+              uri: lb://shixu-merchant-service
+              predicates:
+                - Path=/api/merchant/**,/api/service/**
+              filters:
+                - StripPrefix=1
+            # 推荐：-> shixu-recommend-service
+            - id: recommend-service
+              uri: lb://shixu-recommend-service
+              predicates:
+                - Path=/api/recommend/**
+              filters:
+                - StripPrefix=1
+            # 管理后台：-> shixu-admin-service
+            - id: admin-service
+              uri: lb://shixu-admin-service
+              predicates:
+                - Path=/api/admin/**
+              filters:
+                - StripPrefix=1
+          globalcors:
+            add-to-simple-url-handler-mapping: true
+            cors-configurations:
+              '[/**]':
+                allowedOriginPatterns: "*"
+                allowedMethods: "*"
+                allowedHeaders: "*"
+                allowCredentials: true
+                maxAge: 3600
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://127.0.0.1:8761/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+logging:
+  level:
+    org.springframework.cloud.gateway: info

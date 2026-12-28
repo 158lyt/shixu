@@ -1,0 +1,39 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: shixu-user-service
+  data:
+    mongodb:
+      uri: ${MONGO_URI:mongodb://root:182110@127.0.0.1:27017/shixu?authSource=admin}
+      auto-index-creation: false
+    redis:
+      host: ${REDIS_HOST:127.0.0.1}
+      port: ${REDIS_PORT:6379}
+      database: 0
+      timeout: 3000ms
+  servlet:
+    multipart:
+      max-file-size: 6MB
+      max-request-size: 10MB
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://127.0.0.1:8761/eureka/
+    registry-fetch-interval-seconds: 5
+  instance:
+    prefer-ip-address: true
+    ip-address: 127.0.0.1
+    instance-id: ${spring.application.name}:${server.port}
+    lease-renewal-interval-in-seconds: 5
+    lease-expiration-duration-in-seconds: 15
+
+shixu:
+  token-ttl-hours: 72
+  upload-dir: ${UPLOAD_DIR:./upload}
+
+logging:
+  level:
+    com.shixu: info
