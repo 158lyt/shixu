@@ -42,19 +42,19 @@
 
       <div class="stat-grid" v-if="stats">
         <div class="stat-card card">
-          <div class="stat-label">累计注册用户</div>
+          <div class="stat-label">近 30 天新增用户</div>
           <div class="stat-value">{{ stats.registerCount }}</div>
         </div>
         <div class="stat-card card">
-          <div class="stat-label">平台在架/待审物品</div>
+          <div class="stat-label">近 30 天发布物品</div>
           <div class="stat-value">{{ stats.goodsCount }}</div>
         </div>
         <div class="stat-card card">
-          <div class="stat-label">已完成交易</div>
+          <div class="stat-label">近 30 天完成交易</div>
           <div class="stat-value">{{ stats.dealCount }}</div>
         </div>
         <div class="stat-card card">
-          <div class="stat-label">活跃用户</div>
+          <div class="stat-label">近 30 天活跃用户</div>
           <div class="stat-value">{{ stats.activeCount }}</div>
         </div>
       </div>
@@ -90,7 +90,7 @@
 
 <script setup>
 import { onMounted, reactive, ref } from 'vue'
-import { getAdminMerchants, getAdminStats, getAdminTodo, getLogs } from '@/api'
+import { getAdminStats, getAdminTodo, getLogs } from '@/api'
 import { OPER_ACTIONS } from '@/utils/constants'
 import { notifyError } from '@/utils/ui'
 
@@ -102,9 +102,10 @@ const logs = ref([])
 async function load() {
   loading.value = true
   try {
-    const [t, s, merchants, l] = await Promise.all([getAdminTodo(), getAdminStats('month'), getAdminMerchants(), getLogs()])
+    const [t, s, l] = await Promise.all([getAdminTodo(), getAdminStats('month'), getLogs()])
     Object.assign(todo, t || {})
-    todo.merchants = (merchants || []).filter(m => m.status === 'PENDING').length
+    // 后端 /admin/todo 返回字段名为 merchantPending（待审核服务商数）
+    todo.merchants = (t && (t.merchantPending ?? t.merchants)) || 0
     stats.value = s
     logs.value = l || []
   } catch (e) {

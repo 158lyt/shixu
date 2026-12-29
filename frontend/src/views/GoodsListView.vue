@@ -311,10 +311,13 @@ async function loadSide() {
     if (!recommends.value.length) {
       recommends.value = (await getHotRecommendations(8) || []).slice(0, 8)
     }
-    const myGoods = await getMyGoods()
-    stats.sold = (myGoods || []).filter(g => g.status === 'COMPLETED').length
-    const appoints = await getMyServiceAppoints()
-    stats.service = (appoints || []).length
+    // /goods/mine 与 /appoint/my 需要登录，游客不请求，避免 401 被拦截器带去登录页
+    if (userStore.token) {
+      const myGoods = await getMyGoods()
+      stats.sold = (myGoods || []).filter(g => g.status === 'COMPLETED').length
+      const appoints = await getMyServiceAppoints()
+      stats.service = (appoints || []).length
+    }
   } catch (e) {
     // 统计与推荐失败不影响主列表
   }

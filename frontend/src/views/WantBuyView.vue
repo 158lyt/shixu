@@ -103,7 +103,7 @@
         </div>
         <div v-else class="match-list">
           <div v-for="g in matches" :key="g.id" class="match-card">
-            <img :src="(g.images && g.images[0]) || '/images/goods-1.svg'" :alt="g.title" @click="goGoods(g.id)" />
+            <img :src="g.cover || (g.images && g.images[0]) || '/images/goods-1.svg'" :alt="g.title" @click="goGoods(g.id)" />
             <div class="match-info">
               <div class="match-title" @click="goGoods(g.id)">{{ g.title }}</div>
               <div class="match-meta">

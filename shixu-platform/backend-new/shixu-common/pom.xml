@@ -35,5 +35,11 @@
             <artifactId>lombok</artifactId>
             <optional>true</optional>
         </dependency>
+        <!-- 仅用于 InternalFeignConfig 给 Feign 请求加内部密钥头；未引入 Feign 的服务不会加载该类 -->
+        <dependency>
+            <groupId>io.github.openfeign</groupId>
+            <artifactId>feign-core</artifactId>
+            <optional>true</optional>
+        </dependency>
     </dependencies>
 </project>

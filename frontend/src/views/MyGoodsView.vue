@@ -22,7 +22,7 @@
     </div>
     <div v-else class="my-goods-list">
       <div v-for="g in filtered" :key="g.id" class="goods-row card">
-        <img class="row-img" :src="(g.images && g.images[0]) || '/images/goods-1.svg'" :alt="g.title" @click="goDetail(g.id)" />
+        <img class="row-img" :src="g.cover || (g.images && g.images[0]) || '/images/goods-1.svg'" :alt="g.title" @click="goDetail(g.id)" />
         <div class="row-info">
           <div class="row-title" @click="goDetail(g.id)">{{ g.title }}</div>
           <div class="row-tags">

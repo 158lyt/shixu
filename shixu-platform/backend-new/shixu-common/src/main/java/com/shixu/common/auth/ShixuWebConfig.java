@@ -1,6 +1,7 @@
 package com.shixu.common.auth;
 
 import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.data.mongodb.core.MongoTemplate;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -15,10 +16,13 @@ public class ShixuWebConfig implements WebMvcConfigurer {
 
     private final StringRedisTemplate redis;
     private final MongoTemplate mongo;
+    private final String internalSecret;
 
-    public ShixuWebConfig(StringRedisTemplate redis, MongoTemplate mongo) {
+    public ShixuWebConfig(StringRedisTemplate redis, MongoTemplate mongo,
+                          @Value("${shixu.internal-secret:}") String internalSecret) {
         this.redis = redis;
         this.mongo = mongo;
+        this.internalSecret = internalSecret;
     }
 
     @PostConstruct
@@ -29,6 +33,6 @@ public class ShixuWebConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        registry.addInterceptor(new AuthInterceptor(redis, mongo)).addPathPatterns("/**");
+        registry.addInterceptor(new AuthInterceptor(redis, mongo, internalSecret)).addPathPatterns("/**");
     }
 }

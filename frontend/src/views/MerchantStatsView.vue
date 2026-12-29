@@ -57,7 +57,7 @@
       </div>
 
       <div class="card chart-card">
-        <h3>近一周完成量（按星期）</h3>
+        <h3>近一周预约量（按星期）</h3>
         <div class="week-chart">
           <div v-for="(d, i) in stats.weekly || []" :key="i" class="week-col">
             <div class="week-count">{{ d.count }}</div>

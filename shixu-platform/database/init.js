@@ -527,7 +527,8 @@ const INDEXES = {
     { key: { createdAt: -1 }, name: "idx_createdAt" }
   ],
   appoint: [
-    { key: { lockGoodsIds: 1 }, name: "uk_active_lock_goods", unique: true, partialFilterExpression: { activeFlag: true } },
+    // 仅约束"已确认的物品预约"锁定同一物品：服务预约 lockGoodsIds 为空数组，若不限定 goodsId 存在会被当作同一个 undefined 键，导致全站只能存在一条已确认服务预约
+    { key: { lockGoodsIds: 1 }, name: "uk_active_lock_goods", unique: true, partialFilterExpression: { activeFlag: true, goodsId: { $type: "objectId" } } },
     { key: { goodsId: 1, fromUserId: 1 }, name: "uk_pending_user_goods", unique: true, partialFilterExpression: { status: "PENDING", goodsId: { $type: "objectId" } } },
     { key: { fromUserId: 1, status: 1, createdAt: -1 }, name: "idx_from_status_createdAt" },
     { key: { toUserId: 1, status: 1, createdAt: -1 }, name: "idx_to_status_createdAt" },

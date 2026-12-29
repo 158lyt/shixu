@@ -55,8 +55,8 @@
         </div>
         <div class="form-row">
           <div class="form-item">
-            <label>服务价格（元）</label>
-            <input v-model.number="form.price" type="number" min="0" placeholder="0 表示免费或面议" />
+            <label>服务价格（元）<span class="req">*</span></label>
+            <input v-model.number="form.price" type="number" min="1" placeholder="请输入服务价格（元，须大于 0）" />
           </div>
           <div class="form-item">
             <label>服务地点</label>
@@ -64,7 +64,7 @@
           </div>
         </div>
         <div class="form-item">
-          <label>服务说明</label>
+          <label>服务说明<span class="req">*</span></label>
           <textarea v-model.trim="form.description" rows="3" placeholder="服务内容、时间范围、注意事项等"></textarea>
         </div>
         <p v-if="error" class="form-error">{{ error }}</p>
@@ -90,7 +90,7 @@ const modal = ref(false)
 const editId = ref('')
 const error = ref('')
 const submitting = ref(false)
-const form = reactive({ name: '', category: 'MOVING', campus: 'HANGKONG', price: 0, location: '', description: '' })
+const form = reactive({ name: '', category: 'MOVING', campus: 'HANGKONG', price: 1, location: '', description: '' })
 
 const myServices = computed(() =>
   services.value.filter(s => !merchantId.value || s.merchantId === merchantId.value || s.merchantId === 'me1')
@@ -111,7 +111,7 @@ async function load() {
 
 function openCreate() {
   editId.value = ''
-  Object.assign(form, { name: '', category: 'MOVING', campus: 'HANGKONG', price: 0, location: '', description: '' })
+  Object.assign(form, { name: '', category: 'MOVING', campus: 'HANGKONG', price: 1, location: '', description: '' })
   error.value = ''
   modal.value = true
 }
@@ -122,7 +122,7 @@ function openEdit(s) {
     name: s.name || '',
     category: s.category || 'MOVING',
     campus: s.campus || 'HANGKONG',
-    price: s.price ?? 0,
+    price: s.price ?? 1,
     location: s.location || '',
     description: s.description || ''
   })
@@ -133,13 +133,15 @@ function openEdit(s) {
 async function submit() {
   error.value = ''
   if (!form.name) { error.value = '请填写服务名称'; return }
+  if (form.price === '' || form.price == null || Number(form.price) <= 0) { error.value = '服务价格必须大于 0'; return }
+  if (!form.description) { error.value = '请填写服务说明'; return }
   submitting.value = true
   try {
     const payload = {
       name: form.name,
       category: form.category,
       campus: form.campus,
-      price: form.price === '' ? 0 : Number(form.price),
+      price: Number(form.price),
       location: form.location,
       description: form.description
     }

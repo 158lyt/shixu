@@ -58,9 +58,9 @@
         </div>
         <div class="form-row">
           <div class="form-item">
-            <label>宿舍楼 / 常驻地点（可选）</label>
+            <label>宿舍楼 / 常驻地点<span class="req">*</span></label>
             <select v-model="form.building">
-              <option value="">不填写</option>
+              <option value="" disabled>请选择宿舍楼 / 常驻地点</option>
               <option v-for="b in BUILDINGS" :key="b" :value="b">{{ b }}</option>
             </select>
           </div>
@@ -133,6 +133,7 @@ async function onSubmit() {
   if (!/^\d{6,20}$/.test(form.studentNo)) { error.value = '学号格式不正确（6-20 位数字）'; return }
   if (!form.college) { error.value = '请选择学院'; return }
   if (!form.campus) { error.value = '请选择校区'; return }
+  if (!form.building) { error.value = '请选择宿舍楼 / 常驻地点'; return }
   loading.value = true
   try {
     await submitVerify({ ...form })

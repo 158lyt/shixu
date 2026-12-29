@@ -63,6 +63,7 @@ eureka:
 
 shixu:
   backup-dir: ${BACKUP_DIR:./backup}
+  internal-secret: ${INTERNAL_SECRET:shixu-internal-secret-2026}
 
 logging:
   level:

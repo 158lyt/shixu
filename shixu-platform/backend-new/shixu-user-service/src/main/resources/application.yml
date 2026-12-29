@@ -33,6 +33,7 @@ eureka:
 shixu:
   token-ttl-hours: 72
   upload-dir: ${UPLOAD_DIR:./upload}
+  internal-secret: ${INTERNAL_SECRET:shixu-internal-secret-2026}
 
 logging:
   level:

@@ -331,6 +331,11 @@ public class AdminContentService {
     private ReportVO toReportVO(AdminReport r) {
         ReportVO v = new ReportVO();
         v.setId(hex(r.getId()));
+        v.setReporterId(hex(r.getReporterId()));
+        if (r.getReporterId() != null) {
+            Document reporter = mongo.findById(r.getReporterId(), Document.class, "user");
+            v.setReporter(reporter == null ? null : reporter.getString("nickname"));
+        }
         v.setTargetType(r.getTargetType());
         v.setTargetId(hex(r.getTargetId()));
         AdminReport.TargetSnapshot snap = r.getTargetSnapshot();

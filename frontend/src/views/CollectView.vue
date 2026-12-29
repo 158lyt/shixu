@@ -13,13 +13,13 @@
     </div>
     <div v-else class="collect-grid">
       <div v-for="c in list" :key="c.id" class="collect-card card">
-        <img class="cover" :src="coverOf(c)" :alt="c.title" @click="goDetail(c.goodsId)" />
+        <img class="cover" :src="coverOf(c)" :alt="c.title" @click="goDetail(goodsIdOf(c))" />
         <div class="info">
-          <div class="title" @click="goDetail(c.goodsId)">{{ c.title }}</div>
-          <div class="price">{{ c.price }}</div>
+          <div class="title" @click="goDetail(goodsIdOf(c))">{{ c.title }}</div>
+          <div class="price">{{ priceOf(c) }}</div>
           <div class="meta">收藏于 {{ c.createdAt || c.createTime || '—' }}</div>
           <div class="actions">
-            <button class="btn btn-sm btn-ghost" @click="goDetail(c.goodsId)">查看详情</button>
+            <button class="btn btn-sm btn-ghost" @click="goDetail(goodsIdOf(c))">查看详情</button>
             <button class="btn btn-sm btn-plain" @click="remove(c)">取消收藏</button>
           </div>
         </div>
@@ -33,13 +33,28 @@ import { onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { getCollects, removeCollect } from '@/api'
 import { notify, notifyError } from '@/utils/ui'
+import { RENT_UNIT_MAP } from '@/utils/constants'
 
 const router = useRouter()
 const list = ref([])
 const loading = ref(false)
 
+// mock 数据项带 goodsId；真实后端 /goods/collect/my 返回 GoodsItemVO，以物品 id 作为主键
+function goodsIdOf(c) {
+  return c.goodsId || c.id
+}
+
 function coverOf(c) {
   return c.cover || (c.images && c.images[0]) || c.goodsCover || '/images/goods-1.svg'
+}
+
+// 兼容 mock（price 为文案字符串）与真实后端 GoodsItemVO（price/rent 数值 + tradeMode）
+function priceOf(c) {
+  if (typeof c.price === 'string' && c.price) return c.price
+  if (c.tradeMode === 'RENT') return `出租 ¥${c.rent || 0}/${RENT_UNIT_MAP[c.rentUnit] || '天'}`
+  if (c.tradeMode === 'DONATE') return '免费赠送'
+  if (c.tradeMode === 'EXCHANGE') return '以物换物'
+  return c.price != null ? `¥${c.price}` : ''
 }
 
 async function load() {
@@ -59,7 +74,7 @@ function goDetail(goodsId) {
 
 async function remove(c) {
   try {
-    await removeCollect(c.goodsId)
+    await removeCollect(goodsIdOf(c))
     notify('已取消收藏', 'success')
     await load()
   } catch (e) {

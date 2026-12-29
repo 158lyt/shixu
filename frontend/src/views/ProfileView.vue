@@ -72,7 +72,7 @@
         </div>
         <div class="form-item">
           <label>个人简介</label>
-          <textarea v-model.trim="form.bio" rows="3" maxlength="120" placeholder="例如：计科大三，喜欢整理旧书，周末常在图书馆"></textarea>
+          <textarea v-model.trim="form.bio" rows="3" maxlength="100" placeholder="例如：计科大三，喜欢整理旧书，周末常在图书馆"></textarea>
         </div>
         <div class="form-item">
           <label>常驻楼栋（航空港校区）</label>

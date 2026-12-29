@@ -628,6 +628,11 @@ public class AppointService {
         boolean from = isFrom(a, cu);
         if (req != null) {
             String note = Util.trim(req.getNote());
+            // 租赁归还阶段前端单独传 returnNote（归还情况），并入 note 一起保存
+            String returnNote = Util.trim(req.getReturnNote());
+            if (Util.hasText(returnNote)) {
+                note = Util.hasText(note) ? returnNote + "；" + note : returnNote;
+            }
             if (Util.hasText(note)) {
                 if (note.length() > 200) {
                     throw BizException.badRequest("说明不能超过 200 字");

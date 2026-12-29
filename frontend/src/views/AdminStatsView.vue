@@ -84,7 +84,7 @@ import { TRADE_MODES } from '@/utils/constants'
 const ranges = [
   { value: 'day', label: '今日' },
   { value: 'week', label: '近一周' },
-  { value: 'month', label: '本月' }
+  { value: 'month', label: '近 30 天' }
 ]
 const range = ref('month')
 const stats = ref(null)

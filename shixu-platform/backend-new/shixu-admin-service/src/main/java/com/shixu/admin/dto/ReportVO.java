@@ -9,6 +9,8 @@ import java.util.List;
 @Data
 public class ReportVO {
     private String id;
+    private String reporterId;
+    private String reporter;
     private String targetType;
     private String targetId;
     private String targetTitle;

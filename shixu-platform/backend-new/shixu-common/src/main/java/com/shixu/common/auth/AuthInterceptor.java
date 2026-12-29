@@ -31,10 +31,12 @@ public class AuthInterceptor implements HandlerInterceptor {
 
     private final StringRedisTemplate redis;
     private final MongoTemplate mongo;
+    private final String internalSecret;
 
-    public AuthInterceptor(StringRedisTemplate redis, MongoTemplate mongo) {
+    public AuthInterceptor(StringRedisTemplate redis, MongoTemplate mongo, String internalSecret) {
         this.redis = redis;
         this.mongo = mongo;
+        this.internalSecret = internalSecret;
     }
 
     @Override
@@ -46,6 +48,13 @@ public class AuthInterceptor implements HandlerInterceptor {
             return true;
         }
         String path = request.getRequestURI();
+        // 内部接口（/internal/**）只允许携带统一内部密钥的 Feign 服务间调用访问
+        if (isInternal(path)) {
+            String given = request.getHeader(InternalAuth.HEADER);
+            if (internalSecret == null || internalSecret.isBlank() || !internalSecret.equals(given)) {
+                throw new BizException(ErrorCode.FORBIDDEN, "内部接口仅限服务间调用");
+            }
+        }
         boolean open = isOpen(hm, path);
 
         String token = extractToken(request);
@@ -78,9 +87,14 @@ public class AuthInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    /** 公开接口：/internal/**、/error、@PublicApi 标注的方法或类 */
+    /** 内部接口路径：/internal 或 /internal/**（需先通过内部密钥校验） */
+    private boolean isInternal(String path) {
+        return "/internal".equals(path) || path.startsWith("/internal/");
+    }
+
+    /** 公开接口：/error、@PublicApi 标注的方法或类（/internal/** 在 preHandle 中单独校验内部密钥） */
     private boolean isOpen(HandlerMethod hm, String path) {
-        if (path.startsWith("/internal/") || "/error".equals(path)) {
+        if (isInternal(path) || "/error".equals(path)) {
             return true;
         }
         if (hm.hasMethodAnnotation(PublicApi.class)) {

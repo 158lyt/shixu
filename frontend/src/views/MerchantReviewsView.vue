@@ -15,7 +15,7 @@
           <div class="review-user">
             <span class="avatar">👤</span>
             <div>
-              <b>{{ r.reviewerName || r.fromNickname || '同学' }}</b>
+              <b>{{ r.reviewerName || r.fromNickname || r.studentName || '同学' }}</b>
               <div class="review-sub">{{ r.serviceName || r.serviceId }} · {{ r.createdAt || '' }}</div>
             </div>
           </div>
@@ -37,7 +37,7 @@
     <div v-if="target" class="modal-mask" @click.self="target = null">
       <div class="modal">
         <h3 class="modal-title">回复评价</h3>
-        <div class="hint">{{ target.reviewerName || target.fromNickname || '同学' }} · {{ target.serviceName }}</div>
+        <div class="hint">{{ target.reviewerName || target.fromNickname || target.studentName || '同学' }} · {{ target.serviceName }}</div>
         <div class="form-item">
           <label>回复内容<span class="req">*</span></label>
           <textarea v-model.trim="replyText" rows="4" placeholder="感谢反馈，说明改进措施或解释服务情况" />

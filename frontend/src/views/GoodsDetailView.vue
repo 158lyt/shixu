@@ -74,7 +74,7 @@
         <h2 class="card-title">同类闲置</h2>
         <div class="similar-row">
           <div v-for="g in similar" :key="g.id" class="similar-card" @click="goDetail(g.id)">
-            <img :src="(g.images && g.images[0]) || '/images/goods-1.svg'" :alt="g.title" />
+            <img :src="g.cover || (g.images && g.images[0]) || '/images/goods-1.svg'" :alt="g.title" />
             <div class="similar-title">{{ g.title }}</div>
             <div class="price">{{ g.tradeMode === 'RENT' ? `¥${g.rent || 0}/${RENT_UNIT_MAP[g.rentUnit] || '天'}` : g.tradeMode === 'DONATE' ? '赠送' : g.tradeMode === 'EXCHANGE' ? '置换' : `¥${g.price || 0}` }}</div>
           </div>
@@ -306,7 +306,12 @@ async function load() {
 async function loadSide() {
   const g = goods.value
   try {
-    collected.value = await isCollected(g.id)
+    // 收藏状态接口需要登录，游客不请求，避免 401 跳登录页
+    if (userStore.token) {
+      collected.value = await isCollected(g.id)
+    } else {
+      collected.value = false
+    }
   } catch (e) { /* 忽略 */ }
   try {
     reviews.value = (await getSellerReviews(g.userId)) || []

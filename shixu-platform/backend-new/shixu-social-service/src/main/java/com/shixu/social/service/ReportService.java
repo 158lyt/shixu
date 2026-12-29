@@ -126,7 +126,8 @@ public class ReportService {
                 if (e == null) {
                     throw BizException.notFound("被举报的评价不存在");
                 }
-                ownerId = e.getToUserId();
+                // 评价的"被举报人/责任人"是写评价的人（fromUserId），被评价人（toUserId）往往是举报人本身
+                ownerId = e.getFromUserId();
                 snap.setTitle(Util.truncate("评价：" + e.getContent(), 100));
                 snap.setExcerpt(Util.truncate(e.getContent(), 200));
                 snap.setImage(e.getImages() != null && !e.getImages().isEmpty()

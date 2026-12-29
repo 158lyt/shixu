@@ -64,3 +64,6 @@ eureka:
 logging:
   level:
     com.shixu: info
+
+shixu:
+  internal-secret: ${INTERNAL_SECRET:shixu-internal-secret-2026}
