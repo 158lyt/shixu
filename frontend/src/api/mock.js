@@ -2747,7 +2747,9 @@ export function mockGetGoodsList(params = {}) {
 }
 
 export function mockGetGoodsDetail(id) {
-    const item = MOCK_GOODS.find(g => g.id === id)
+    // 物品详情：MOCK_GOODS（广场物品）里找不到时，再去「我的发布」mockMyGoods 里找（m1–m3），
+    // 使“我的发布”预置物品也能打开详情，同时保留浏览数累加与 VIEW 行为记录
+    const item = MOCK_GOODS.find(g => g.id === id) || mockMyGoods.find(g => g.id === id)
     if (!item) return Promise.reject(new Error('物品不存在'))
     item.viewCount = (item.viewCount || 0) + 1
     recordBehavior('VIEW', item)
